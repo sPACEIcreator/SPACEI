@@ -1,5 +1,8 @@
 -- SPΛCEI Message database schema for Supabase
 create extension if not exists pgcrypto;
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -31,11 +34,11 @@ create table if not exists public.messages (
 create index if not exists conversation_members_user_idx on public.conversation_members(user_id);
 create index if not exists messages_conversation_created_idx on public.messages(conversation_id,created_at);
 
-create or replace function public.is_conversation_member(target uuid)
+create or replace function private.is_conversation_member(target uuid)
 returns boolean language sql stable security definer set search_path=public
 as $$ select exists(select 1 from public.conversation_members where conversation_id=target and user_id=auth.uid()); $$;
 
-create or replace function public.is_conversation_creator(target uuid)
+create or replace function private.is_conversation_creator(target uuid)
 returns boolean language sql stable security definer set search_path=public
 as $$ select exists(select 1 from public.conversations where id=target and created_by=auth.uid()); $$;
 
@@ -57,6 +60,11 @@ $$;
 drop trigger if exists on_auth_user_created_spacei on auth.users;
 create trigger on_auth_user_created_spacei after insert on auth.users
 for each row execute procedure public.create_profile_for_new_user();
+revoke execute on function public.create_profile_for_new_user() from public, anon, authenticated;
+revoke all on function private.is_conversation_member(uuid) from public, anon;
+revoke all on function private.is_conversation_creator(uuid) from public, anon;
+grant execute on function private.is_conversation_member(uuid) to authenticated;
+grant execute on function private.is_conversation_creator(uuid) to authenticated;
 
 alter table public.profiles enable row level security;
 alter table public.conversations enable row level security;
@@ -69,7 +77,7 @@ drop policy if exists "Users update own profile" on public.profiles;
 create policy "Users update own profile" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid());
 
 drop policy if exists "Members read conversations" on public.conversations;
-create policy "Members read conversations" on public.conversations for select to authenticated using (public.is_conversation_member(id));
+create policy "Members read conversations" on public.conversations for select to authenticated using (private.is_conversation_member(id));
 drop policy if exists "Signed-in users create conversations" on public.conversations;
 create policy "Signed-in users create conversations" on public.conversations for insert to authenticated with check (created_by=auth.uid());
 
@@ -80,7 +88,7 @@ drop policy if exists "Creator adds members" on public.conversation_members;
 -- This prevents unrelated users from adding themselves to private conversations.
 create policy "Creator adds members" on public.conversation_members
 for insert to authenticated
-with check (public.is_conversation_creator(conversation_id));
+with check (private.is_conversation_creator(conversation_id));
 
 drop policy if exists "Members read messages" on public.messages;
 create policy "Members read messages" on public.messages for select to authenticated using (public.is_conversation_member(conversation_id));
