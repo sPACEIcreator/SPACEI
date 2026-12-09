@@ -81,7 +81,7 @@ create policy "Members read messages" on public.messages for select to authentic
 drop policy if exists "Members send own messages" on public.messages;
 create policy "Members send own messages" on public.messages for insert to authenticated with check (sender_id=auth.uid() and public.is_conversation_member(conversation_id));
 
-alter table replica identity full;
+alter table public.messages replica identity full;
 do $$ begin
   alter publication supabase_realtime add table public.messages;
 exception when duplicate_object then null;
