@@ -1,6 +1,6 @@
 import "react-native-url-polyfill/auto";
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Animated, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { createClient } from "@supabase/supabase-js";
 
@@ -56,8 +56,10 @@ function Startup({ onDone }) {
     </Animated.View>
   </View>;
 }
-\nexport default function App() {
-  const [showStartup,setShowStartup]=useState(true);\n  const [session,setSession]=useState(null), [booting,setBooting]=useState(true), [mode,setMode]=useState("signin");
+
+export default function App() {
+  const [showStartup,setShowStartup]=useState(true);
+  const [session,setSession]=useState(null), [booting,setBooting]=useState(true), [mode,setMode]=useState("signin");
   const [email,setEmail]=useState(""), [password,setPassword]=useState(""), [username,setUsername]=useState("");
   const [profile,setProfile]=useState(null), [screen,setScreen]=useState("home"), [contacts,setContacts]=useState([]);
   const [query,setQuery]=useState(""), [matches,setMatches]=useState([]), [active,setActive]=useState(null), [messages,setMessages]=useState([]);
@@ -164,7 +166,8 @@ function Startup({ onDone }) {
     finally{setAiBusy(false);}
   }
   if(booting) return <SafeAreaView style={s.center}><Logo/><Text style={s.muted}>Starting SPΛCEI Message…</Text></SafeAreaView>;
-  if(showStartup) return <Startup onDone={()=>setShowStartup(false)}/>;\n  if(!supabase) return <SafeAreaView style={s.center}><Logo/><Text style={s.title}>Backend setup needed</Text><Text style={s.muted}>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to your local .env file. See the setup guide in the project folder.</Text></SafeAreaView>;
+  if(showStartup) return <Startup onDone={()=>setShowStartup(false)}/>;
+  if(!supabase) return <SafeAreaView style={s.center}><Logo/><Text style={s.title}>Backend setup needed</Text><Text style={s.muted}>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to your local .env file. See the setup guide in the project folder.</Text></SafeAreaView>;
   if(!session) return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content"/><KeyboardAvoidingView style={s.center} behavior={Platform.OS==="ios"?"padding":undefined}><Logo/><Text style={s.title}>{mode==="signin"?"Welcome back":"Create your account"}</Text><Text style={s.muted}>Your SPΛCEI account keeps your conversations synced.</Text>{mode==="signup"&&<Field value={username} onChangeText={setUsername} placeholder="Username"/>}<Field value={email} onChangeText={setEmail} placeholder="Email address" keyboardType="email-address"/><Field value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry/><Button title={loading?"Please wait":mode==="signin"?"Sign in":"Create account"} onPress={authenticate} disabled={loading||!email||!password}/><Pressable onPress={()=>{setMode(mode==="signin"?"signup":"signin");setError("");}}><Text style={s.link}>{mode==="signin"?"Create a new account":"I already have an account"}</Text></Pressable>{!!error&&<Text style={s.error}>{error}</Text>}</KeyboardAvoidingView></SafeAreaView>;
 
   return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content" backgroundColor={C.bg}/>
