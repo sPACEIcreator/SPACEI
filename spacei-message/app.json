@@ -16,6 +16,14 @@
     },
     "ios": {
       "bundleIdentifier": "com.spacei.message"
-    }
+    },
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ]
+    ]
   }
 }
