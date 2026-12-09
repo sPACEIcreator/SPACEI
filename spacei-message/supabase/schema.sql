@@ -76,9 +76,11 @@ create policy "Signed-in users create conversations" on public.conversations for
 drop policy if exists "Members read memberships" on public.conversation_members;
 create policy "Members read memberships" on public.conversation_members for select to authenticated using (public.is_conversation_member(conversation_id));
 drop policy if exists "Creator adds members" on public.conversation_members;
-create policy "Creator adds members" on public.conversation_members for insert to authenticated with check (
-  user_id=auth.uid() or public.is_conversation_creator(conversation_id)
-);
+-- Only the user who created a conversation may add its participants.
+-- This prevents unrelated users from adding themselves to private conversations.
+create policy "Creator adds members" on public.conversation_members
+for insert to authenticated
+with check (public.is_conversation_creator(conversation_id));
 
 drop policy if exists "Members read messages" on public.messages;
 create policy "Members read messages" on public.messages for select to authenticated using (public.is_conversation_member(conversation_id));
