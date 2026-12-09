@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "SPΛCEI Message",
+    "slug": "spacei-message",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#090B1B"
+    },
+    "android": {
+      "package": "com.spacei.message",
+      "adaptiveIcon": {
+        "backgroundColor": "#090B1B"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.spacei.message"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ADD_EAS_PROJECT_ID_AFTER_CREATING_EXPO_PROJECT"
+      }
+    }
+  }
+}
