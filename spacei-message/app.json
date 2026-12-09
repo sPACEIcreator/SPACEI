@@ -16,11 +16,6 @@
     },
     "ios": {
       "bundleIdentifier": "com.spacei.message"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "ADD_EAS_PROJECT_ID_AFTER_CREATING_EXPO_PROJECT"
-      }
     }
   }
 }
