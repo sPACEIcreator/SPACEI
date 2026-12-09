@@ -37,7 +37,7 @@ as $$ select exists(select 1 from public.conversation_members where conversation
 
 create or replace function public.is_conversation_creator(target uuid)
 returns boolean language sql stable security definer set search_path=public
-as $ select exists(select 1 from public.conversations where id=target and created_by=auth.uid()); $;
+as $$ select exists(select 1 from public.conversations where id=target and created_by=auth.uid()); $$;
 
 create or replace function public.create_profile_for_new_user()
 returns trigger language plpgsql security definer set search_path=public
