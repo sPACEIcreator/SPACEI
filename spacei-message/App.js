@@ -1,5 +1,5 @@
 import "react-native-url-polyfill/auto";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { createClient } from "@supabase/supabase-js";
@@ -22,8 +22,42 @@ function Button({ title, onPress, secondary=false, disabled=false }) {
 function Field(props) { return <TextInput placeholderTextColor={C.muted} style={s.field} autoCapitalize="none" {...props} />; }
 function Logo() { return <View style={s.logo}><Text style={s.logoText}>SPΛCEI</Text></View>; }
 
-export default function App() {
-  const [session,setSession]=useState(null), [booting,setBooting]=useState(true), [mode,setMode]=useState("signin");
+
+function Startup({ onDone }) {
+  const bubbles = useRef(Array.from({length:10},()=>new Animated.Value(0))).current;
+  const stars = useRef(Array.from({length:34},()=>new Animated.Value(0))).current;
+  const logo = useRef(new Animated.Value(0)).current;
+  useEffect(()=>{
+    const bubbleRun=Animated.stagger(55,bubbles.map(v=>Animated.sequence([
+      Animated.timing(v,{toValue:1,duration:190,useNativeDriver:true}),
+      Animated.timing(v,{toValue:0,duration:170,useNativeDriver:true})
+    ])));
+    bubbleRun.start(()=>{
+      Animated.parallel(stars.map((v,i)=>Animated.sequence([
+        Animated.delay(i*12),
+        Animated.timing(v,{toValue:1,duration:5000,useNativeDriver:true})
+      ]))).start(()=>{
+        Animated.timing(logo,{toValue:1,duration:450,useNativeDriver:true}).start(()=>onDone());
+      });
+    });
+  },[]);
+  return <View style={s.splash}>
+    {bubbles.map((v,i)=><Animated.View key={"b"+i} style={[s.splashBubble,{opacity:v,transform:[{scale:v.interpolate({inputRange:[0,1],outputRange:[.25,1]})},{translateX:((i%5)-2)*48},{translateY:(Math.floor(i/5)-.5)*90}]}]}>
+      <Text style={s.splashDots}>●●●</Text>
+    </Animated.View>)}
+    {stars.map((v,i)=><Animated.View key={"s"+i} style={[s.splashStar,{
+      left:((i*43)%280)-140,top:((i*67)%260)-130,
+      opacity:v.interpolate({inputRange:[0,.65,1],outputRange:[0,1,0]}),
+      transform:[{translateX:v.interpolate({inputRange:[0,1],outputRange:[((i*19)%200)-100,0]})},{translateY:v.interpolate({inputRange:[0,1],outputRange:[((i*29)%200)-100,0]})}]
+    }]}/>)}
+    <Animated.View style={{opacity:logo,alignItems:"center",transform:[{scale:logo.interpolate({inputRange:[0,1],outputRange:[.75,1]})}]}}>
+      <View style={s.splashLogo}><Text style={s.splashLogoText}>SPΛCEI</Text></View>
+      <Text style={s.splashBrand}>SPΛCEI</Text>
+    </Animated.View>
+  </View>;
+}
+\nexport default function App() {
+  const [showStartup,setShowStartup]=useState(true);\n  const [session,setSession]=useState(null), [booting,setBooting]=useState(true), [mode,setMode]=useState("signin");
   const [email,setEmail]=useState(""), [password,setPassword]=useState(""), [username,setUsername]=useState("");
   const [profile,setProfile]=useState(null), [screen,setScreen]=useState("home"), [contacts,setContacts]=useState([]);
   const [query,setQuery]=useState(""), [matches,setMatches]=useState([]), [active,setActive]=useState(null), [messages,setMessages]=useState([]);
@@ -130,7 +164,7 @@ export default function App() {
     finally{setAiBusy(false);}
   }
   if(booting) return <SafeAreaView style={s.center}><Logo/><Text style={s.muted}>Starting SPΛCEI Message…</Text></SafeAreaView>;
-  if(!supabase) return <SafeAreaView style={s.center}><Logo/><Text style={s.title}>Backend setup needed</Text><Text style={s.muted}>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to your local .env file. See the setup guide in the project folder.</Text></SafeAreaView>;
+  if(showStartup) return <Startup onDone={()=>setShowStartup(false)}/>;\n  if(!supabase) return <SafeAreaView style={s.center}><Logo/><Text style={s.title}>Backend setup needed</Text><Text style={s.muted}>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to your local .env file. See the setup guide in the project folder.</Text></SafeAreaView>;
   if(!session) return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content"/><KeyboardAvoidingView style={s.center} behavior={Platform.OS==="ios"?"padding":undefined}><Logo/><Text style={s.title}>{mode==="signin"?"Welcome back":"Create your account"}</Text><Text style={s.muted}>Your SPΛCEI account keeps your conversations synced.</Text>{mode==="signup"&&<Field value={username} onChangeText={setUsername} placeholder="Username"/>}<Field value={email} onChangeText={setEmail} placeholder="Email address" keyboardType="email-address"/><Field value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry/><Button title={loading?"Please wait":mode==="signin"?"Sign in":"Create account"} onPress={authenticate} disabled={loading||!email||!password}/><Pressable onPress={()=>{setMode(mode==="signin"?"signup":"signin");setError("");}}><Text style={s.link}>{mode==="signin"?"Create a new account":"I already have an account"}</Text></Pressable>{!!error&&<Text style={s.error}>{error}</Text>}</KeyboardAvoidingView></SafeAreaView>;
 
   return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content" backgroundColor={C.bg}/>
@@ -143,7 +177,7 @@ export default function App() {
 }
 
 const s=StyleSheet.create({
- safe:{flex:1,backgroundColor:C.bg},center:{flex:1,backgroundColor:C.bg,justifyContent:"center",alignItems:"center",padding:26,gap:14},logo:{borderWidth:1.5,borderColor:C.violet,borderRadius:17,paddingHorizontal:13,paddingVertical:9,backgroundColor:C.panel},logoText:{color:C.white,fontWeight:"900",letterSpacing:1.3,fontSize:13},
+ splash:{flex:1,backgroundColor:C.bg,alignItems:"center",justifyContent:"center",overflow:"hidden"},splashBubble:{position:"absolute",width:68,height:40,borderRadius:18,borderWidth:1,borderColor:C.violet,backgroundColor:C.panel,alignItems:"center",justifyContent:"center"},splashDots:{color:C.cyan,fontSize:12,letterSpacing:2},splashStar:{position:"absolute",width:3,height:3,borderRadius:2,backgroundColor:C.white},splashLogo:{borderWidth:2,borderColor:C.violet,borderRadius:25,paddingHorizontal:30,paddingVertical:15,backgroundColor:C.panel},splashLogoText:{color:C.white,fontSize:22,fontWeight:"900",letterSpacing:2},splashBrand:{color:C.white,fontSize:24,fontWeight:"900",letterSpacing:5,marginTop:14},safe:{flex:1,backgroundColor:C.bg},center:{flex:1,backgroundColor:C.bg,justifyContent:"center",alignItems:"center",padding:26,gap:14},logo:{borderWidth:1.5,borderColor:C.violet,borderRadius:17,paddingHorizontal:13,paddingVertical:9,backgroundColor:C.panel},logoText:{color:C.white,fontWeight:"900",letterSpacing:1.3,fontSize:13},
  title:{color:C.white,fontSize:27,fontWeight:"900",marginVertical:8},muted:{color:C.muted,fontSize:13,lineHeight:19},kicker:{color:C.cyan,fontSize:10,letterSpacing:2,fontWeight:"800"},header:{padding:20,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},content:{flex:1,paddingHorizontal:20,paddingBottom:20},section:{color:C.muted,fontWeight:"800",letterSpacing:1.5,fontSize:11,marginBottom:10},
  field:{backgroundColor:C.panel,color:C.white,borderRadius:13,paddingHorizontal:14,paddingVertical:13,minHeight:48,marginVertical:6,width:"100%",borderWidth:1,borderColor:C.line},button:{backgroundColor:C.violet,padding:15,borderRadius:13,alignItems:"center",marginTop:10},secondary:{backgroundColor:C.panel,borderWidth:1,borderColor:C.line},buttonText:{color:C.white,fontWeight:"800"},link:{color:C.cyan,fontWeight:"800",padding:10},error:{color:C.red,fontSize:12,textAlign:"center"},contact:{flexDirection:"row",alignItems:"center",gap:12,paddingVertical:13,borderBottomWidth:1,borderBottomColor:C.line},avatar:{width:43,height:43,borderRadius:22,backgroundColor:C.violet,alignItems:"center",justifyContent:"center"},avatarText:{color:C.white,fontWeight:"900",fontSize:17},name:{color:C.white,fontSize:16,fontWeight:"800"},arrow:{color:C.cyan,fontSize:25},chatTop:{height:62,paddingHorizontal:15,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:C.line},messageList:{padding:15,gap:9,justifyContent:"flex-end"},bubble:{maxWidth:"82%",padding:12,borderRadius:15},mine:{alignSelf:"flex-end",backgroundColor:C.violet,borderBottomRightRadius:4},theirs:{alignSelf:"flex-start",backgroundColor:C.panel,borderBottomLeftRadius:4},messageText:{color:C.white,fontSize:15},messageTime:{color:"#D5C4FF",fontSize:9,marginTop:5,textAlign:"right"},composer:{flexDirection:"row",alignItems:"center",padding:10,gap:8,borderTopWidth:1,borderTopColor:C.line},send:{backgroundColor:C.violet,padding:14,borderRadius:13},sendText:{color:C.white,fontWeight:"800"},aiRow:{paddingHorizontal:12,paddingBottom:8,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},errorToast:{padding:8,backgroundColor:C.panel}
 });
