@@ -1,0 +1,4 @@
+project_id = "spacei-message"
+
+[functions.ai-suggest]
+verify_jwt = true
