@@ -1,168 +1,149 @@
-import React, { useEffect, useRef, useState } from "react";
-import {
-  Animated, SafeAreaView, StatusBar, StyleSheet, Text, TextInput,
-  Pressable, ScrollView, View, KeyboardAvoidingView, Platform
-} from "react-native";
+import "react-native-url-polyfill/auto";
+import React, { useEffect, useState } from "react";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
+import * as SecureStore from "expo-secure-store";
+import { createClient } from "@supabase/supabase-js";
 
-const C = { bg: "#090B1B", panel: "#171B32", violet: "#792BFA", cyan: "#00D9FF", white: "#F7F7FF", muted: "#9296B4", line: "#292E4B", red: "#FF526B" };
-const initialContacts = [
-  { id: "1", name: "Alex", preview: "Hey, what's up?", time: "9:41", color: "#5D7CFF" },
-  { id: "2", name: "Jordan", preview: "See you later!", time: "9:18", color: "#A45BFF" },
-  { id: "3", name: "Taylor", preview: "Sent a photo", time: "Yesterday", color: "#16B8C8" },
-  { id: "4", name: "Morgan", preview: "That sounds good", time: "Yesterday", color: "#E18B59" },
-  { id: "5", name: "Riley", preview: "Okay!", time: "Monday", color: "#D45D91" }
-];
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const C = { bg:"#090B1B", panel:"#171B32", violet:"#792BFA", cyan:"#00D9FF", white:"#F7F7FF", muted:"#9296B4", line:"#292E4B", red:"#FF526B" };
+const secureStorage = {
+  getItem: key => SecureStore.getItemAsync(key),
+  setItem: (key, value) => SecureStore.setItemAsync(key, value),
+  removeItem: key => SecureStore.deleteItemAsync(key)
+};
+const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { storage: secureStorage, autoRefreshToken:true, persistSession:true, detectSessionInUrl:false }
+}) : null;
 
-function BubbleMark({ small = false }) {
-  return <View style={[styles.mark, small && { width: 40, height: 40, borderRadius: 14 }]}>
-    <View style={styles.markTail} />
-    <Text style={[styles.markText, small && { fontSize: 10 }]}>SPΛCEI</Text>
-  </View>;
+function Button({ title, onPress, secondary=false, disabled=false }) {
+  return <Pressable disabled={disabled} onPress={onPress} style={[s.button, secondary && s.secondary, disabled && {opacity:.45}]}><Text style={[s.buttonText, secondary && {color:C.cyan}]}>{title}</Text></Pressable>;
 }
-function Avatar({ name, color, size = 52 }) {
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: "center", justifyContent: "center" }}>
-    <Text style={{ color: C.white, fontWeight: "800", fontSize: size * .34 }}>{name.slice(0, 1).toUpperCase()}</Text>
-  </View>;
-}
-function Startup({ onDone }) {
-  const [showLogo, setShowLogo] = useState(false);
-  const fade = useRef(new Animated.Value(0)).current;
-  const bubbles = useRef(Array.from({ length: 10 }, () => new Animated.Value(0))).current;
-  const stars = useRef(Array.from({ length: 28 }, () => new Animated.Value(0))).current;
-  useEffect(() => {
-    const sequence = bubbles.map((v, i) => Animated.sequence([
-      Animated.delay(i * 105),
-      Animated.timing(v, { toValue: 1, duration: 260, useNativeDriver: true }),
-      Animated.timing(v, { toValue: 0, duration: 250, useNativeDriver: true })
-    ]));
-    Animated.stagger(40, sequence).start(() => {
-      setShowLogo(true);
-      Animated.parallel(stars.map((v, i) => Animated.sequence([
-        Animated.delay(i * 24),
-        Animated.timing(v, { toValue: 1, duration: 5000, useNativeDriver: true })
-      ]))).start(() => {
-        Animated.timing(fade, { toValue: 1, duration: 450, useNativeDriver: true }).start();
-        setTimeout(onDone, 700);
-      });
-    });
-  }, []);
-  return <View style={styles.startup}>
-    <StatusBar hidden />
-    {bubbles.map((v, i) => <Animated.View key={i} style={[styles.startBubble, {
-      opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [.2, 1] }) }]
-    }]}>
-      <Text style={styles.dots}>●●●</Text>
-    </Animated.View>)}
-    {showLogo && <View style={styles.starField}>
-      {stars.map((v, i) => <Animated.View key={i} style={[styles.star, {
-        left: (i * 37) % 300, top: (i * 61) % 300,
-        opacity: v.interpolate({ inputRange: [0, .5, 1], outputRange: [0, 1, 0] }),
-        transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [((i * 17) % 180) - 90, 0] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [((i * 23) % 180) - 90, 0] }) }]
-      }]} />)}
-      <Animated.View style={{ opacity: fade, alignItems: "center" }}>
-        <BubbleMark />
-        <Text style={styles.brand}>SPΛCEI</Text>
-      </Animated.View>
-    </View>}
-  </View>;
-}
-function TopBar({ title, onBack }) {
-  return <View style={styles.topbar}>
-    {onBack ? <Pressable onPress={onBack} style={styles.back}><Text style={styles.backText}>‹</Text></Pressable> : <BubbleMark small />}
-    <Text style={styles.topTitle}>{title}</Text>
-    <View style={{ width: 40 }} />
-  </View>;
-}
+function Field(props) { return <TextInput placeholderTextColor={C.muted} style={s.field} autoCapitalize="none" {...props} />; }
+function Logo() { return <View style={s.logo}><Text style={s.logoText}>SPΛCEI</Text></View>; }
+
 export default function App() {
-  const [started, setStarted] = useState(false);
-  const [screen, setScreen] = useState("home");
-  const [contacts] = useState(initialContacts);
-  const [active, setActive] = useState(initialContacts[0]);
-  const [messages, setMessages] = useState({ "1": [{ id: "m1", text: "Hey, what's up?", mine: false }] });
-  const [draft, setDraft] = useState("");
-  const [search, setSearch] = useState("");
-  const [aiOn, setAiOn] = useState(false);
-  const [finderText, setFinderText] = useState("");
-  const [expanded, setExpanded] = useState("");
-  const list = messages[active.id] || [];
-  const send = () => {
-    const text = draft.trim();
-    if (!text) return;
-    setMessages(prev => ({ ...prev, [active.id]: [...(prev[active.id] || []), { id: String(Date.now()), text, mine: true }] }));
+  const [session,setSession]=useState(null), [booting,setBooting]=useState(true), [mode,setMode]=useState("signin");
+  const [email,setEmail]=useState(""), [password,setPassword]=useState(""), [username,setUsername]=useState("");
+  const [profile,setProfile]=useState(null), [screen,setScreen]=useState("home"), [contacts,setContacts]=useState([]);
+  const [query,setQuery]=useState(""), [matches,setMatches]=useState([]), [active,setActive]=useState(null), [messages,setMessages]=useState([]);
+  const [draft,setDraft]=useState(""), [loading,setLoading]=useState(false), [aiBusy,setAiBusy]=useState(false), [aiOn,setAiOn]=useState(false);
+  const [subscription,setSubscription]=useState(null), [error,setError]=useState("");
+
+  useEffect(()=>{
+    if(!supabase){setBooting(false);return;}
+    supabase.auth.getSession().then(({data})=>{setSession(data.session);setBooting(false);});
+    const {data:{subscription:sub}}=supabase.auth.onAuthStateChange((_event,next)=>setSession(next));
+    return ()=>sub.unsubscribe();
+  },[]);
+  useEffect(()=>{ if(session?.user) loadProfileAndChats(); else {setProfile(null);setContacts([]);setActive(null);} },[session?.user?.id]);
+  useEffect(()=>{
+    if(!session?.user || !active?.id) return;
+    loadMessages(active.id);
+    const channel=supabase.channel("chat-"+active.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+active.id},payload=>{
+      setMessages(prev=>prev.some(m=>m.id===payload.new.id)?prev:[...prev,payload.new]);
+    }).subscribe();
+    setSubscription(channel);
+    return ()=>{supabase.removeChannel(channel);setSubscription(null);};
+  },[active?.id,session?.user?.id]);
+
+  async function loadProfileAndChats(){
+    const uid=session.user.id;
+    const p=await supabase.from("profiles").select("id,username,display_name").eq("id",uid).maybeSingle();
+    if(p.error){setError(p.error.message);return;} setProfile(p.data);
+    const mine=await supabase.from("conversation_members").select("conversation_id").eq("user_id",uid);
+    if(mine.error){setError(mine.error.message);return;}
+    const ids=(mine.data||[]).map(x=>x.conversation_id);
+    if(!ids.length){setContacts([]);return;}
+    const [convRes,memRes,msgRes]=await Promise.all([
+      supabase.from("conversations").select("id,created_at").in("id",ids).order("created_at",{ascending:false}),
+      supabase.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids).neq("user_id",uid),
+      supabase.from("messages").select("conversation_id,body,created_at").in("conversation_id",ids).order("created_at",{ascending:false})
+    ]);
+    if(convRes.error||memRes.error||msgRes.error){setError(convRes.error?.message||memRes.error?.message||msgRes.error?.message);return;}
+    const userIds=[...new Set(memRes.data.map(x=>x.user_id))];
+    const users=userIds.length?await supabase.from("profiles").select("id,username,display_name").in("id",userIds):{data:[]};
+    const rows=convRes.data.map(c=>{
+      const member=memRes.data.find(m=>m.conversation_id===c.id);
+      const u=users.data?.find(x=>x.id===member?.user_id);
+      const last=msgRes.data.find(m=>m.conversation_id===c.id);
+      return {id:c.id,userId:u?.id,name:u?.display_name||u?.username||"Conversation",username:u?.username||"",preview:last?.body||"Start a conversation"};
+    });
+    setContacts(rows);
+  }
+  async function loadMessages(id){
+    const r=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(150);
+    if(r.error){setError(r.error.message);return;} setMessages(r.data||[]);
+  }
+  async function authenticate(){
+    setError("");setLoading(true);
+    try{
+      if(mode==="signup"){
+        const clean=username.trim().toLowerCase();
+        if(!/^[a-z0-9_]{3,20}$/.test(clean)) throw new Error("Username must be 3–20 characters: letters, numbers, or underscores.");
+        const r=await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:clean,display_name:clean}}});
+        if(r.error) throw r.error;
+        if(!r.data.session) Alert.alert("Check your email","Confirm your email address, then sign in.");
+      } else {
+        const r=await supabase.auth.signInWithPassword({email:email.trim(),password});
+        if(r.error) throw r.error;
+      }
+    }catch(e){setError(e.message||"Could not authenticate.");}
+    finally{setLoading(false);}
+  }
+  async function signOut(){await supabase.auth.signOut();setScreen("home");}
+  async function searchUsers(){
+    const q=query.trim().replace(/^@/,"");
+    if(q.length<2){setMatches([]);return;}
+    const r=await supabase.from("profiles").select("id,username,display_name").ilike("username",q+"%").neq("id",session.user.id).limit(15);
+    if(r.error){setError(r.error.message);return;}setMatches(r.data||[]);
+  }
+  async function startConversation(user){
+    setLoading(true);setError("");
+    try{
+      const c=await supabase.from("conversations").insert({created_by:session.user.id}).select("id").single();
+      if(c.error) throw c.error;
+      const m=await supabase.from("conversation_members").insert([{conversation_id:c.data.id,user_id:session.user.id},{conversation_id:c.data.id,user_id:user.id}]);
+      if(m.error) throw m.error;
+      const next={id:c.data.id,userId:user.id,name:user.display_name||user.username,username:user.username,preview:"Start a conversation"};
+      setContacts(prev=>[next,...prev]);setActive(next);setMessages([]);setScreen("chat");setQuery("");setMatches([]);
+    }catch(e){setError(e.message||"Could not start conversation.");}
+    finally{setLoading(false);}
+  }
+  async function sendMessage(){
+    const body=draft.trim();if(!body||!active)return;
     setDraft("");
-  };
-  if (!started) return <Startup onDone={() => setStarted(true)} />;
-  const openChat = c => { setActive(c); setScreen("chat"); };
-  return <SafeAreaView style={styles.safe}>
-    <StatusBar barStyle="light-content" backgroundColor={C.bg} />
-    {screen === "home" && <>
-      <View style={styles.homeHeader}><View><Text style={styles.eyebrow}>YOUR UNIVERSE</Text><Text style={styles.heading}>Messages</Text></View><BubbleMark small /></View>
-      <View style={styles.search}><Text style={styles.searchIcon}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search contacts" placeholderTextColor={C.muted} style={styles.searchInput} /></View>
-      <ScrollView contentContainerStyle={styles.contactList}>
-        <Text style={styles.section}>CONTACTS</Text>
-        {contacts.filter(c => c.name.toLowerCase().includes(search.toLowerCase())).map(c =>
-          <Pressable key={c.id} onPress={() => openChat(c)} style={styles.contactRow}>
-            <Avatar name={c.name} color={c.color} />
-            <View style={styles.contactInfo}><Text style={styles.contactName}>{c.name}</Text><Text style={styles.preview}>{(messages[c.id] || []).slice(-1)[0]?.text || c.preview}</Text></View>
-            <Text style={styles.time}>{c.time}</Text>
-          </Pressable>
-        )}
-        <Pressable onPress={() => setScreen("finder")} style={styles.finderCard}><Text style={styles.finderTitle}>Connect a messaging app</Text><Text style={styles.finderSub}>Check which services SPΛCEI can work with.</Text><Text style={styles.finderArrow}>›</Text></Pressable>
-      </ScrollView>
-    </>}
-    {screen === "chat" && <>
-      <TopBar title={active.name} onBack={() => setScreen("home")} />
-      <View style={styles.chatHeader}><Avatar name={active.name} color={active.color} size={38} /><View><Text style={styles.contactName}>{active.name}</Text><Text style={styles.online}>Demo conversation</Text></View></View>
-      <ScrollView style={styles.chatScroll} contentContainerStyle={styles.chatBody}>
-        {list.map(m => <View key={m.id} style={[styles.message, m.mine ? styles.mine : styles.theirs]}><Text style={styles.messageText}>{m.text}</Text></View>)}
-      </ScrollView>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={styles.composer}><TextInput value={draft} onChangeText={setDraft} placeholder="Write a message" placeholderTextColor={C.muted} style={styles.composerInput} multiline /><Pressable onPress={send} style={styles.send}><Text style={styles.sendText}>Send</Text></Pressable></View>
-      </KeyboardAvoidingView>
-    </>}
-    {screen === "finder" && <>
-      <TopBar title="App Finder" onBack={() => setScreen("home")} />
-      <ScrollView contentContainerStyle={styles.page}>
-        <Text style={styles.heading}>Find your app</Text><Text style={styles.muted}>Choose a service or search for another one.</Text>
-        <TextInput value={finderText} onChangeText={setFinderText} placeholder="Search messaging apps" placeholderTextColor={C.muted} style={styles.search} />
-        {["SMS / Text Messages", "WhatsApp", "Instagram", "Discord", "Telegram", "Snapchat", "Signal", "Messenger", "Other"].filter(x => x.toLowerCase().includes(finderText.toLowerCase())).map(name =>
-          <View key={name} style={styles.appRow}><View style={{ flex: 1 }}><Text style={styles.appName}>{name}</Text><Text style={styles.unsupported}>Not supported</Text></View><Pressable onPress={() => setExpanded(expanded === name ? "" : name)}><Text style={styles.learn}>{expanded === name ? "Close" : "Why?"}</Text></Pressable>
-          {expanded === name && <Text style={styles.explain}>This connection is not enabled in this version. Messaging apps limit how other apps can access private conversations. SPΛCEI will only support services through approved, permission-based integrations.</Text>}</View>
-        )}
-      </ScrollView>
-    </>}
-    {screen === "settings" && <>
-      <TopBar title="Settings" />
-      <View style={styles.page}>
-        <Text style={styles.heading}>SPΛCEI Assistant</Text><Text style={styles.muted}>The assistant is off by default. This demo does not send messages automatically.</Text>
-        <Pressable onPress={() => setAiOn(!aiOn)} style={styles.settingRow}><Text style={styles.appName}>Assistant</Text><Text style={[styles.toggle, aiOn && styles.toggleOn]}>{aiOn ? "ON" : "OFF"}</Text></Pressable>
-        <Text style={styles.smallNote}>This prototype stores demo messages only in app memory. No account, cloud sync, or real messaging connection is active.</Text>
-      </View>
-    </>}
-    <View style={styles.nav}>
-      {[["home","Messages"],["finder","App Finder"],["settings","Settings"]].map(([id,label]) => <Pressable key={id} onPress={() => setScreen(id)} style={styles.navItem}><View style={[styles.navDot, screen === id && styles.navDotActive]} /><Text style={[styles.navLabel, screen === id && styles.navLabelActive]}>{label}</Text></Pressable>)}
-    </View>
+    const r=await supabase.from("messages").insert({conversation_id:active.id,sender_id:session.user.id,body}).select("id,conversation_id,sender_id,body,created_at").single();
+    if(r.error){setDraft(body);setError(r.error.message);return;}
+    setMessages(prev=>prev.some(m=>m.id===r.data.id)?prev:[...prev,r.data]);
+    setContacts(prev=>prev.map(c=>c.id===active.id?{...c,preview:body}:c));
+  }
+  async function getAiSuggestion(){
+    if(!active)return;
+    setAiBusy(true);setError("");
+    try{
+      const r=await supabase.functions.invoke("ai-suggest",{body:{conversation_id:active.id}});
+      if(r.error) throw r.error;
+      if(!r.data?.suggestion) throw new Error("No suggestion was returned.");
+      setDraft(r.data.suggestion);
+    }catch(e){setError("AI suggestion unavailable: "+(e.message||"Check the backend setup."));}
+    finally{setAiBusy(false);}
+  }
+  if(booting) return <SafeAreaView style={s.center}><Logo/><Text style={s.muted}>Starting SPΛCEI Message…</Text></SafeAreaView>;
+  if(!supabase) return <SafeAreaView style={s.center}><Logo/><Text style={s.title}>Backend setup needed</Text><Text style={s.muted}>Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to your local .env file. See the setup guide in the project folder.</Text></SafeAreaView>;
+  if(!session) return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content"/><KeyboardAvoidingView style={s.center} behavior={Platform.OS==="ios"?"padding":undefined}><Logo/><Text style={s.title}>{mode==="signin"?"Welcome back":"Create your account"}</Text><Text style={s.muted}>Your SPΛCEI account keeps your conversations synced.</Text>{mode==="signup"&&<Field value={username} onChangeText={setUsername} placeholder="Username"/>}<Field value={email} onChangeText={setEmail} placeholder="Email address" keyboardType="email-address"/><Field value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry/><Button title={loading?"Please wait":mode==="signin"?"Sign in":"Create account"} onPress={authenticate} disabled={loading||!email||!password}/><Pressable onPress={()=>{setMode(mode==="signin"?"signup":"signin");setError("");}}><Text style={s.link}>{mode==="signin"?"Create a new account":"I already have an account"}</Text></Pressable>{!!error&&<Text style={s.error}>{error}</Text>}</KeyboardAvoidingView></SafeAreaView>;
+
+  return <SafeAreaView style={s.safe}><StatusBar barStyle="light-content" backgroundColor={C.bg}/>
+    {screen==="home"&&<><View style={s.header}><View><Text style={s.kicker}>YOUR UNIVERSE</Text><Text style={s.title}>Messages</Text><Text style={s.muted}>Signed in as @{profile?.username||"user"}</Text></View><Logo/></View><View style={s.content}><Text style={s.section}>YOUR CHATS</Text><ScrollView>{contacts.map(c=><Pressable key={c.id} style={s.contact} onPress={()=>{setActive(c);setScreen("chat");}}><View style={s.avatar}><Text style={s.avatarText}>{c.name.slice(0,1).toUpperCase()}</Text></View><View style={{flex:1}}><Text style={s.name}>{c.name}</Text><Text style={s.muted} numberOfLines={1}>{c.preview}</Text></View><Text style={s.arrow}>›</Text></Pressable>)}{!contacts.length&&<Text style={s.muted}>No conversations yet. Find someone by username to start one.</Text>}</ScrollView><Button title="Find people" onPress={()=>setScreen("find")}/><Button title="Account settings" secondary onPress={()=>setScreen("account")}/></View></>}
+    {screen==="find"&&<><View style={s.header}><Pressable onPress={()=>setScreen("home")}><Text style={s.link}>‹ Back</Text></Pressable><Text style={s.title}>Find people</Text></View><View style={s.content}><Text style={s.muted}>Search usernames. Only registered SPΛCEI users appear.</Text><Field value={query} onChangeText={setQuery} placeholder="Search username" onSubmitEditing={searchUsers}/><Button title="Search" onPress={searchUsers}/><ScrollView>{matches.map(u=><View key={u.id} style={s.contact}><View style={s.avatar}><Text style={s.avatarText}>{u.username.slice(0,1).toUpperCase()}</Text></View><View style={{flex:1}}><Text style={s.name}>{u.display_name||u.username}</Text><Text style={s.muted}>@{u.username}</Text></View><Pressable onPress={()=>startConversation(u)}><Text style={s.link}>Message</Text></Pressable></View>)}</ScrollView></View></>}
+    {screen==="chat"&&active&&<><View style={s.chatTop}><Pressable onPress={()=>{setScreen("home");setActive(null);}}><Text style={s.link}>‹ Chats</Text></Pressable><View><Text style={s.name}>{active.name}</Text><Text style={s.muted}>@{active.username}</Text></View><View style={{width:45}}/></View><ScrollView style={{flex:1}} contentContainerStyle={s.messageList}>{messages.map(m=><View key={m.id} style={[s.bubble,m.sender_id===session.user.id?s.mine:s.theirs]}><Text style={s.messageText}>{m.body}</Text><Text style={s.messageTime}>{new Date(m.created_at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</Text></View>)}</ScrollView><View style={s.composer}><Field value={draft} onChangeText={setDraft} placeholder="Write a message" multiline/><Pressable style={s.send} onPress={sendMessage}><Text style={s.sendText}>Send</Text></Pressable></View><View style={s.aiRow}><Text style={s.muted}>AI drafts a suggestion for you to review.</Text><Pressable onPress={getAiSuggestion} disabled={aiBusy}><Text style={s.link}>{aiBusy?"Thinking…":"Suggest reply"}</Text></Pressable></View></>}
+    {screen==="account"&&<><View style={s.header}><Pressable onPress={()=>setScreen("home")}><Text style={s.link}>‹ Back</Text></Pressable><Text style={s.title}>Account</Text></View><View style={s.content}><Text style={s.name}>{profile?.display_name}</Text><Text style={s.muted}>@{profile?.username}</Text><Text style={s.muted}>Cloud account is active. Your messages are stored securely by the configured backend.</Text><Button title="Sign out" secondary onPress={signOut}/></View></>}
+    {!!error&&<Pressable onPress={()=>setError("")} style={s.errorToast}><Text style={s.error}>{error}  ×</Text></Pressable>}
   </SafeAreaView>;
 }
-const styles = StyleSheet.create({
-  safe:{flex:1,backgroundColor:C.bg}, startup:{flex:1,backgroundColor:C.bg,alignItems:"center",justifyContent:"center",overflow:"hidden"},
-  startBubble:{position:"absolute",width:72,height:42,borderRadius:18,borderWidth:1,borderColor:C.violet,alignItems:"center",justifyContent:"center",backgroundColor:C.panel},
-  dots:{color:C.cyan,fontSize:13,letterSpacing:3},starField:{width:300,height:300,alignItems:"center",justifyContent:"center"},
-  star:{position:"absolute",width:3,height:3,borderRadius:2,backgroundColor:C.white},mark:{width:176,height:62,borderRadius:28,borderWidth:2,borderColor:C.violet,alignItems:"center",justifyContent:"center",backgroundColor:C.panel},
-  markTail:{position:"absolute",bottom:2,left:23,width:0,height:0,borderTopWidth:11,borderTopColor:C.violet,borderRightWidth:10,borderRightColor:"transparent",transform:[{rotate:"10deg"}]},
-  markText:{color:C.white,fontSize:22,fontWeight:"900",letterSpacing:1.5},brand:{color:C.white,fontSize:28,fontWeight:"900",letterSpacing:5,marginTop:14},
-  homeHeader:{paddingHorizontal:22,paddingTop:20,paddingBottom:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
-  eyebrow:{color:C.cyan,fontSize:10,letterSpacing:2,fontWeight:"800"},heading:{color:C.white,fontSize:29,fontWeight:"800",marginTop:4},
-  topbar:{height:62,paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:C.line},
-  topTitle:{color:C.white,fontSize:18,fontWeight:"800"},back:{width:40},backText:{color:C.white,fontSize:34},search:{marginHorizontal:20,marginVertical:10,backgroundColor:C.panel,borderRadius:15,paddingHorizontal:14,minHeight:48,flexDirection:"row",alignItems:"center"},
-  searchIcon:{color:C.cyan,fontSize:25,marginRight:10},searchInput:{color:C.white,flex:1,fontSize:15},contactList:{paddingHorizontal:20,paddingBottom:30},
-  section:{color:C.muted,fontSize:11,fontWeight:"800",letterSpacing:2,marginTop:18,marginBottom:12},contactRow:{flexDirection:"row",alignItems:"center",paddingVertical:12,borderBottomWidth:1,borderBottomColor:C.line},
-  contactInfo:{flex:1,marginLeft:13},contactName:{color:C.white,fontWeight:"800",fontSize:16},preview:{color:C.muted,fontSize:13,marginTop:4},time:{color:C.muted,fontSize:11},
-  finderCard:{marginTop:25,backgroundColor:C.panel,borderRadius:18,padding:18,borderWidth:1,borderColor:C.line},finderTitle:{color:C.white,fontWeight:"800",fontSize:16},finderSub:{color:C.muted,marginTop:7,fontSize:13},finderArrow:{color:C.cyan,fontSize:25,position:"absolute",right:18,top:18},
-  chatHeader:{flexDirection:"row",alignItems:"center",gap:11,padding:14,borderBottomWidth:1,borderBottomColor:C.line},online:{color:C.cyan,fontSize:11,marginTop:3},chatScroll:{flex:1},chatBody:{padding:16,gap:10,justifyContent:"flex-end"},
-  message:{maxWidth:"82%",padding:12,borderRadius:16},mine:{alignSelf:"flex-end",backgroundColor:C.violet,borderBottomRightRadius:4},theirs:{alignSelf:"flex-start",backgroundColor:C.panel,borderBottomLeftRadius:4},messageText:{color:C.white,fontSize:15},
-  composer:{flexDirection:"row",alignItems:"center",padding:12,borderTopWidth:1,borderTopColor:C.line,gap:9},composerInput:{flex:1,backgroundColor:C.panel,color:C.white,borderRadius:18,paddingHorizontal:15,paddingVertical:10,maxHeight:100},send:{backgroundColor:C.violet,paddingHorizontal:17,paddingVertical:12,borderRadius:16},sendText:{color:C.white,fontWeight:"800"},
-  page:{padding:20,paddingBottom:40},muted:{color:C.muted,fontSize:14,lineHeight:21,marginTop:8,marginBottom:14},appRow:{backgroundColor:C.panel,padding:15,borderRadius:14,marginBottom:9,flexDirection:"row",alignItems:"center",flexWrap:"wrap"},appName:{color:C.white,fontWeight:"700",fontSize:15},unsupported:{color:C.red,fontSize:10,fontWeight:"800",borderWidth:1,borderColor:C.red,borderRadius:12,overflow:"hidden",paddingHorizontal:8,paddingVertical:3,alignSelf:"flex-start",marginTop:6},learn:{color:C.cyan,fontWeight:"700",padding:8},explain:{color:C.muted,fontSize:12,lineHeight:18,width:"100%",marginTop:12},
-  settingRow:{backgroundColor:C.panel,borderRadius:14,padding:16,flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:14},toggle:{color:C.muted,fontWeight:"900"},toggleOn:{color:C.cyan},smallNote:{color:C.muted,fontSize:12,lineHeight:18,marginTop:18},
-  nav:{height:70,borderTopWidth:1,borderTopColor:C.line,flexDirection:"row",justifyContent:"space-around",alignItems:"center"},navItem:{alignItems:"center",justifyContent:"center",gap:5,flex:1},navDot:{width:6,height:6,borderRadius:4,backgroundColor:C.muted},navDotActive:{backgroundColor:C.cyan,width:18},navLabel:{color:C.muted,fontSize:10,fontWeight:"700"},navLabelActive:{color:C.white}
+
+const s=StyleSheet.create({
+ safe:{flex:1,backgroundColor:C.bg},center:{flex:1,backgroundColor:C.bg,justifyContent:"center",alignItems:"center",padding:26,gap:14},logo:{borderWidth:1.5,borderColor:C.violet,borderRadius:17,paddingHorizontal:13,paddingVertical:9,backgroundColor:C.panel},logoText:{color:C.white,fontWeight:"900",letterSpacing:1.3,fontSize:13},
+ title:{color:C.white,fontSize:27,fontWeight:"900",marginVertical:8},muted:{color:C.muted,fontSize:13,lineHeight:19},kicker:{color:C.cyan,fontSize:10,letterSpacing:2,fontWeight:"800"},header:{padding:20,flexDirection:"row",justifyContent:"space-between",alignItems:"center"},content:{flex:1,paddingHorizontal:20,paddingBottom:20},section:{color:C.muted,fontWeight:"800",letterSpacing:1.5,fontSize:11,marginBottom:10},
+ field:{backgroundColor:C.panel,color:C.white,borderRadius:13,paddingHorizontal:14,paddingVertical:13,minHeight:48,marginVertical:6,width:"100%",borderWidth:1,borderColor:C.line},button:{backgroundColor:C.violet,padding:15,borderRadius:13,alignItems:"center",marginTop:10},secondary:{backgroundColor:C.panel,borderWidth:1,borderColor:C.line},buttonText:{color:C.white,fontWeight:"800"},link:{color:C.cyan,fontWeight:"800",padding:10},error:{color:C.red,fontSize:12,textAlign:"center"},contact:{flexDirection:"row",alignItems:"center",gap:12,paddingVertical:13,borderBottomWidth:1,borderBottomColor:C.line},avatar:{width:43,height:43,borderRadius:22,backgroundColor:C.violet,alignItems:"center",justifyContent:"center"},avatarText:{color:C.white,fontWeight:"900",fontSize:17},name:{color:C.white,fontSize:16,fontWeight:"800"},arrow:{color:C.cyan,fontSize:25},chatTop:{height:62,paddingHorizontal:15,flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:1,borderBottomColor:C.line},messageList:{padding:15,gap:9,justifyContent:"flex-end"},bubble:{maxWidth:"82%",padding:12,borderRadius:15},mine:{alignSelf:"flex-end",backgroundColor:C.violet,borderBottomRightRadius:4},theirs:{alignSelf:"flex-start",backgroundColor:C.panel,borderBottomLeftRadius:4},messageText:{color:C.white,fontSize:15},messageTime:{color:"#D5C4FF",fontSize:9,marginTop:5,textAlign:"right"},composer:{flexDirection:"row",alignItems:"center",padding:10,gap:8,borderTopWidth:1,borderTopColor:C.line},send:{backgroundColor:C.violet,padding:14,borderRadius:13},sendText:{color:C.white,fontWeight:"800"},aiRow:{paddingHorizontal:12,paddingBottom:8,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},errorToast:{padding:8,backgroundColor:C.panel}
 });
