@@ -10,19 +10,19 @@ Native Android/iOS messaging app built with Expo, React Native, and Supabase.
 - AI reply suggestions that stay as drafts until the user reviews and sends them
 - Five-second star-forming SPΛCEI intro animation
 
-## Backend setup (required before accounts and messages work)
-1. Create a Supabase project.
-2. Run the full SQL file at `supabase/schema.sql` in the Supabase SQL Editor.
-3. In the mobile app build environment, set:
-   - `EXPO_PUBLIC_SUPABASE_URL`
-   - `EXPO_PUBLIC_SUPABASE_ANON_KEY` (or the Supabase publishable key)
-4. Deploy `supabase/functions/ai-suggest/index.ts` as the `ai-suggest` Edge Function.
-5. Add `OPENAI_API_KEY` as a server-side Supabase secret. Never put this secret in the mobile app, GitHub, or an `EXPO_PUBLIC_` variable.
+## Backend status
+The Supabase project is already provisioned and active. The initial schema and RLS-helper hardening migrations have been applied. The four public tables are protected by row-level security, and the RLS helper functions live in a non-exposed `private` schema. The `ai-suggest` Edge Function is deployed with JWT verification enabled.
 
-Do not put a Supabase service-role key in the mobile app. The database relies on row-level security policies in `supabase/schema.sql`.
+The AI function still needs an `OPENAI_API_KEY` configured as a Supabase Edge Function secret before suggestions will work. This API may incur usage charges, so a parent or guardian should manage the key and billing. Never put this key in the mobile app, GitHub, or an `EXPO_PUBLIC_` variable.
 
-## Install and run locally
-Use Node.js 22.13 or newer for the current Expo SDK.
+## Mobile configuration
+Set these two public app configuration values in the Expo `preview` environment:
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY` (the Supabase publishable key is suitable)
+
+These values are required for sign-in and messaging. The publishable key is designed for client apps; never put a Supabase service-role or secret key in the mobile app.
+
+For local development, copy `.env.example` to `.env`, fill in the same two values, then run:
 
 ```bash
 npm install
@@ -30,21 +30,13 @@ npx expo install --fix
 npx expo start
 ```
 
-Create a local `.env` file from `.env.example` and fill in the two public Supabase settings. Restart Expo after changing environment variables.
+## Android APK build
+The `preview` profile in `eas.json` is configured for an internal Android APK. The app still needs to be linked to an Expo EAS project (which adds `extra.eas.projectId` to `app.json`), and the two public Supabase environment variables must be configured in EAS before a cloud build can run.
 
-## Android build
-1. Sign in to Expo with an authorized developer account.
-2. From this folder, run `npx eas-cli@latest init` to link this app to an Expo EAS project. This generates the project ID in `app.json`.
-3. Configure the two `EXPO_PUBLIC_` variables in the EAS environment used for the build.
-4. Run `npx eas-cli@latest build --platform android --profile preview` to create an installable internal-test APK.
-5. Test with separate accounts and fix issues before creating a production build.
-
-The EAS profiles are in `eas.json`. A build has not yet been run or tested.
+A parent or guardian should manage the Expo developer account, any paid cloud build usage, billing, and any app-store submission. No APK has been built or tested yet.
 
 ## Current limits — not ready for public release
 - Messaging works only between SPΛCEI accounts. It does not read or send SMS, Snapchat, Instagram, WhatsApp, or other external inboxes.
 - Image attachments and push notifications are not implemented.
 - Blocking/reporting, moderation, account recovery/deletion/export, rate limiting, and production abuse prevention still need to be built and tested.
 - Security review and tests with separate accounts are required before launch.
-
-A parent or guardian should manage developer accounts, paid cloud services, billing, and any app-store submission.
