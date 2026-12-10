@@ -36,7 +36,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);margin:14px 0}
 <input id="scrub" type="range" min="0" max="11" value="0">
 <div class="controls"><button id="prev">← Back</button><button class="primary" id="play">▶ Play</button><button id="next">Next →</button></div>
 <div class="timeline" id="timeline"></div>
-<div class="note">PREVIEW BUILD · Upright Orbitz stand-in wears his purple helmet, purple-and-black spacesuit, and purple gloves. Final rigged Meshy model will replace this stand-in. Messenger files remain separate.</div>
+<div class="note">ASSET STATUS · Official astronaut model generated and biped-rigged. The preview still uses its temporary character stand-in while the final 3D assets are prepared. Messenger files remain separate.</div>
 </aside>
 </main>
 <script type="module">
@@ -95,18 +95,18 @@ for(let i=0;i<3;i++){const q=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.35,.02
 
 pug.scale.setScalar(1.05);pug.position.set(0,.15,0);saucer.position.set(0,0,0);
 const scenes=[
-["The discovery","Orbitz cruises through the Milky Way and spots a mysterious green world.","SPACE"],
-["A rough landing","His UFO touches down on Verdora. The blue sun glows overhead.","LAND"],
-["Boiling water","Orbitz tests a cup of water, but the heat burns his paw. It is not safe to drink.","WATER"],
-["A clever test","He uses a nearby rock to test the strange water and learns to stay cautious.","TEST"],
-["Finding shelter","Orbitz searches for a cool cave while the planet's hot surface shimmers.","SHELTER"],
-["A new snack","His scanner checks unusual berries before he decides what is safe to eat.","FOOD"],
-["Clean water","He builds a simple collector that catches cooled condensation.","WATER"],
-["A tiny friend","A shy local creature appears near the cave and slowly trusts Orbitz.","FRIEND"],
-["The signal","A glowing crystal leads him toward a hidden underground energy source.","SIGNAL"],
-["Power restored","Orbitz uses the discovered energy source to recharge and repair his UFO.","CHARGE"],
-["Ready to leave","With supplies packed and the ship repaired, Orbitz says goodbye to his new friend.","READY"],
-["Home again","Orbitz lifts off and sends the discovery of Verdora back to SPΛCEI HQ.","HOME"]
+["The long journey","Orbitz pilots his purple-and-cyan UFO through a field of stars. A green planet appears in the distance.","SPACE"],
+["Verdora","Orbitz lands on Verdora, a strange green world beneath a bright blue sun. His mission begins.","LAND"],
+["The hot spring","Orbitz finds a steaming pool and reaches toward it, then pulls back when the heat surprises him. The water is unsafe.","WATER"],
+["Testing the planet","Orbitz studies the strange water with a rock and his scanner. He marks the pool unsafe and keeps searching.","TEST"],
+["A place to rest","Orbitz explores the rocky landscape and discovers a sheltered cave where he can wait out the heat.","SHELTER"],
+["The purple berries","Orbitz discovers unusual berries. His suit scanner identifies them as safe for him, so he gathers a few.","FOOD"],
+["A water collector","Orbitz assembles a condensation collector. Drops gather inside, giving him clean water for the journey.","WATER"],
+["A new friend","A small Verdoran creature peeks out near the cave. Orbitz stays calm and gives it space until it approaches.","FRIEND"],
+["The energy crystal","Orbitz notices a glowing crystal hidden among the rocks. It pulses with energy and reveals a way to recharge his ship.","SIGNAL"],
+["Recharge and repairs","Orbitz connects the crystal-powered charging unit to his UFO. The cyan lights return as the ship finishes repairs.","CHARGE"],
+["Goodbye, Verdora","Orbitz packs his scanner, berries, and water, then waves goodbye to the little creature before boarding his UFO.","READY"],
+["Mission complete","Orbitz lifts off from Verdora and sends his discovery report to SPΛCEI HQ. The 12-day mission is complete.","HOME"]
 ];
 let current=0,playing=false,clock=new THREE.Clock(),elapsed=0;
 function setScene(n){current=Math.max(0,Math.min(11,n));document.querySelector('#scrub').value=current;document.querySelector('#dayNum').textContent=String(current+1).padStart(2,'0');document.querySelector('#dayLabel').innerHTML='DAY '+(current+1)+'<br>'+scenes[current][2];document.querySelector('#sceneTitle').textContent=scenes[current][0];document.querySelector('#sceneText').textContent=scenes[current][1];document.querySelectorAll('.timeline button').forEach((b,i)=>b.classList.toggle('active',i===current));elapsed=0;}
