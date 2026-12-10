@@ -11,17 +11,22 @@
       "meshyTaskId": "01a261f9-36f4-743c-9994-90921a5f4136"
     },
     {
-      "name": "Orbitz black pug quadruped reference",
+      "name": "Orbitz official astronaut character reference",
       "kind": "image-reference",
       "status": "complete",
-      "meshyTaskId": "01a261fa-c21d-72fb-a056-9c36dec67787"
+      "meshyTaskId": "01a261fd-377b-7203-9edc-f1d214170a61"
     },
     {
-      "name": "Orbitz black pug 3D model",
+      "name": "Orbitz astronaut 3D model",
       "kind": "3d-model",
       "status": "generating",
-      "meshyTaskId": "01a261fb-421d-7661-b572-1e3f7f7b181f",
+      "meshyTaskId": "01a261fd-c456-71d0-9fe2-06fb2c120936",
       "format": "glb"
+    },
+    {
+      "name": "Orbitz purple and cyan UFO",
+      "kind": "3d-prop",
+      "status": "queued-after-character-model"
     }
   ],
   "storyDays": [
@@ -37,5 +42,12 @@
     "Power restored",
     "Ready to leave",
     "Home again"
-  ]
+  ],
+  "characterDesign": {
+    "species": "black pug",
+    "pose": "upright biped astronaut",
+    "helmet": "purple space helmet with clear visor",
+    "suit": "purple and black spacesuit",
+    "gloves": "purple gloves"
+  }
 }
