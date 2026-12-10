@@ -1,0 +1,41 @@
+{
+  "project": "SPΛCEI Orbitz — Verdora Mission",
+  "version": 1,
+  "storagePolicy": "Keep Orbitz assets separate from spacei-message/. Do not overwrite the Messenger APK or app source.",
+  "preview": "orbitz-animation/index.html",
+  "assets": [
+    {
+      "name": "Orbitz full-body reference with UFO",
+      "kind": "image-reference",
+      "status": "complete",
+      "meshyTaskId": "01a261f9-36f4-743c-9994-90921a5f4136"
+    },
+    {
+      "name": "Orbitz black pug quadruped reference",
+      "kind": "image-reference",
+      "status": "complete",
+      "meshyTaskId": "01a261fa-c21d-72fb-a056-9c36dec67787"
+    },
+    {
+      "name": "Orbitz black pug 3D model",
+      "kind": "3d-model",
+      "status": "generating",
+      "meshyTaskId": "01a261fb-421d-7661-b572-1e3f7f7b181f",
+      "format": "glb"
+    }
+  ],
+  "storyDays": [
+    "The discovery",
+    "A rough landing",
+    "Boiling water",
+    "A clever test",
+    "Finding shelter",
+    "A new snack",
+    "Clean water",
+    "A tiny friend",
+    "The signal",
+    "Power restored",
+    "Ready to leave",
+    "Home again"
+  ]
+}
