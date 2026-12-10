@@ -68,6 +68,31 @@ const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.85,.28,48),new THREE.
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,.07,12,64),new THREE.MeshBasicMaterial({color:0x42eaff}));ring.rotation.x=Math.PI/2;saucer.add(ring);
 const dome=new THREE.Mesh(new THREE.SphereGeometry(.75,32,20,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x6bdfff,transparent:true,opacity:.42,metalness:.2,roughness:.08}));dome.position.y=0;saucer.add(dome);
 const glow=new THREE.PointLight(0x42dfff,3,7);glow.position.y=-.4;saucer.add(glow);
+const setDressing=new THREE.Group();scene.add(setDressing);
+const terrainMat=new THREE.MeshStandardMaterial({color:0x1d5742,roughness:1});
+const stoneMat=new THREE.MeshStandardMaterial({color:0x596675,roughness:1});
+const floraMat=new THREE.MeshStandardMaterial({color:0x42b879,roughness:.8});
+const berryMat=new THREE.MeshStandardMaterial({color:0x9b55ff,roughness:.35});
+const crystalMat=new THREE.MeshStandardMaterial({color:0x55efff,emissive:0x1388a0,emissiveIntensity:1.5,metalness:.3,roughness:.2});
+for(let i=0;i<9;i++){const hill=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),terrainMat);hill.scale.set(2.5,.7,1.8);hill.position.set((i-4)*2.8,-1.65,-5-(i%3));setDressing.add(hill)}
+const cave=new THREE.Mesh(new THREE.SphereGeometry(1.6,24,16,0,Math.PI*2,0,Math.PI/2),stoneMat);cave.scale.set(1.5,1.2,1);cave.position.set(-3,-.6,-3);setDressing.add(cave);
+const caveMouth=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x050b18}));caveMouth.position.set(-3,-.45,-1.85);setDressing.add(caveMouth);
+const berries=new THREE.Group();setDressing.add(berries);
+for(let i=0;i<5;i++){const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.06,.8,8),floraMat);stem.position.set(2+i*.45,-.95,-2.5);berries.add(stem);const leaf=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),floraMat);leaf.scale.set(1,.4,.6);leaf.position.set(2+i*.45,-.65,-2.5);berries.add(leaf);for(let j=0;j<3;j++){const berry=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),berryMat);berry.position.set(2+i*.45+(j-1)*.13,-.3,-2.5);berries.add(berry)}}
+const collector=new THREE.Group();setDressing.add(collector);
+const collectorPole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,1.2,10),violet);collectorPole.position.set(2,-.55,-2.7);collector.add(collectorPole);
+const collectorBowl=new THREE.Mesh(new THREE.SphereGeometry(.8,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x78eaff,transparent:true,opacity:.45,roughness:.08}));collectorBowl.position.set(2,.12,-2.7);collectorBowl.rotation.x=Math.PI;collector.add(collectorBowl);
+const waterDrop=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),new THREE.MeshBasicMaterial({color:0x55dfff}));waterDrop.position.set(2,-.2,-2.7);collector.add(waterDrop);
+const crystal=new THREE.Group();setDressing.add(crystal);
+const crystalCore=new THREE.Mesh(new THREE.OctahedronGeometry(.72),crystalMat);crystalCore.position.set(3,-.25,-3);crystal.add(crystalCore);
+const crystalLight=new THREE.PointLight(0x4beaff,3,8);crystalLight.position.set(3,.2,-3);crystal.add(crystalLight);
+const creature=new THREE.Group();setDressing.add(creature);
+const creatureMat=new THREE.MeshStandardMaterial({color:0x78a77d,roughness:.7});
+const creatureBody=new THREE.Mesh(new THREE.SphereGeometry(.48,20,14),creatureMat);creatureBody.position.set(-2,-.65,-2.5);creature.add(creatureBody);
+for(const x of [-.17,.17]){const e=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),eye);e.position.set(-2+x,-.48,-2.12);creature.add(e)}
+const signalRings=new THREE.Group();setDressing.add(signalRings);
+for(let i=0;i<3;i++){const q=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.35,.025,8,48),new THREE.MeshBasicMaterial({color:0x54eaff,transparent:true,opacity:.7}));q.position.set(3,-.2,-3);signalRings.add(q)}
+
 pug.scale.setScalar(1.05);pug.position.set(0,.15,0);saucer.position.set(0,0,0);
 const scenes=[
 ["The discovery","Orbitz cruises through the Milky Way and spots a mysterious green world.","SPACE"],
@@ -91,10 +116,10 @@ document.querySelector('#play').onclick=()=>{playing=!playing;document.querySele
 function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);
 function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();if(playing){elapsed+=clock.getDelta();if(elapsed>4){setScene((current+1)%12);elapsed=0}}
 stars.rotation.y=t*.003;planet.rotation.y=t*.035;blueSun.material.color.setHSL(.54+Math.sin(t*.2)*.02,.85,.65);
-const landing=current>0&&current<11;saucer.visible=current!==7;pug.visible=current!==0||true;floor.visible=landing;
+const landing=current>0&&current<11;saucer.visible=current!==7;pug.visible=true;floor.visible=landing;setDressing.visible=landing;berries.visible=current===5;collector.visible=current===6;creature.visible=current===7;crystal.visible=current===8||current===9;signalRings.visible=current===8||current===9;cave.visible=current===4||current===7;
 if(current===0){saucer.position.set(Math.sin(t*.5)*.7,Math.sin(t*1.2)*.25,0);pug.position.set(0,.25,0);camera.position.set(0,4.2,12);planet.position.set(5,-1.3,-8)}
 else{planet.position.set(3,-1.2,-6);saucer.position.set(current>=9?0:1,.2+Math.sin(t*2)*.05,0);pug.position.set(-.2,.25+Math.sin(t*3)*.025,.1);camera.position.set(0,3.2,11)}
 if(current===2||current===3){pug.rotation.z=Math.sin(t*2)*.05}else pug.rotation.z=0;
-if(current===9){glow.intensity=4+Math.sin(t*5)*1.5}else glow.intensity=3;
+if(current===9){glow.intensity=4+Math.sin(t*5)*1.5;crystalCore.rotation.y=t*1.2}else glow.intensity=3;if(current===6)waterDrop.position.y=-.2+Math.abs(Math.sin(t*2))*.16;if(current===7)creature.position.x=-2+Math.sin(t)*.18;if(current===8||current===9)signalRings.children.forEach((q,i)=>{q.rotation.z=t*(.3+i*.12);q.scale.setScalar(1+Math.sin(t*2+i)*.08)});
 renderer.render(scene,camera)}animate();setScene(0);
 </script></body></html>
