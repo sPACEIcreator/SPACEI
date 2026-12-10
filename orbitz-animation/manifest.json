@@ -1,15 +1,9 @@
 {
   "project": "SPΛCEI Orbitz — Verdora Mission",
-  "version": 1,
+  "version": 2,
   "storagePolicy": "Keep Orbitz assets separate from spacei-message/. Do not overwrite the Messenger APK or app source.",
   "preview": "orbitz-animation/index.html",
   "assets": [
-    {
-      "name": "Orbitz full-body reference with UFO",
-      "kind": "image-reference",
-      "status": "complete",
-      "meshyTaskId": "01a261f9-36f4-743c-9994-90921a5f4136"
-    },
     {
       "name": "Orbitz official astronaut character reference",
       "kind": "image-reference",
@@ -17,37 +11,58 @@
       "meshyTaskId": "01a261fd-377b-7203-9edc-f1d214170a61"
     },
     {
-      "name": "Orbitz astronaut 3D model",
+      "name": "Orbitz official upright astronaut 3D model",
       "kind": "3d-model",
-      "status": "generating",
+      "status": "complete",
       "meshyTaskId": "01a261fd-c456-71d0-9fe2-06fb2c120936",
       "format": "glb"
     },
     {
-      "name": "Orbitz purple and cyan UFO",
+      "name": "Orbitz biped rig",
+      "kind": "rigged-character",
+      "status": "complete",
+      "meshyTaskId": "01a2621f-b8b5-7116-972a-6546da996cc4",
+      "format": "glb"
+    },
+    {
+      "name": "Orbitz purple-and-cyan UFO reference",
+      "kind": "image-reference",
+      "status": "complete",
+      "meshyTaskId": "01a26220-5d06-7659-a0f3-e8fa73364c2e"
+    },
+    {
+      "name": "Orbitz purple-and-cyan UFO model",
       "kind": "3d-prop",
-      "status": "queued-after-character-model"
+      "status": "generating",
+      "meshyTaskId": "01a26220-a395-725e-a0fe-fce00ad7de70",
+      "format": "glb"
     }
   ],
   "storyDays": [
-    "The discovery",
-    "A rough landing",
-    "Boiling water",
-    "A clever test",
-    "Finding shelter",
-    "A new snack",
-    "Clean water",
-    "A tiny friend",
-    "The signal",
-    "Power restored",
-    "Ready to leave",
-    "Home again"
+    "The long journey",
+    "Verdora",
+    "The hot spring",
+    "Testing the planet",
+    "A place to rest",
+    "The purple berries",
+    "A water collector",
+    "A new friend",
+    "The energy crystal",
+    "Recharge and repairs",
+    "Goodbye, Verdora",
+    "Mission complete"
   ],
   "characterDesign": {
     "species": "black pug",
-    "pose": "upright biped astronaut",
+    "pose": "upright on two legs; humanoid astronaut",
     "helmet": "purple space helmet with clear visor",
     "suit": "purple and black spacesuit",
-    "gloves": "purple gloves"
+    "gloves": "purple gloves on both hands",
+    "vehicle": "purple-and-cyan UFO"
+  },
+  "animation": {
+    "rigType": "biped",
+    "riggingTaskId": "01a2621f-b8b5-7116-972a-6546da996cc4",
+    "clipStatus": "queued"
   }
 }
