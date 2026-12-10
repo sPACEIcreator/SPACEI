@@ -36,7 +36,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);margin:14px 0}
 <input id="scrub" type="range" min="0" max="11" value="0">
 <div class="controls"><button id="prev">← Back</button><button class="primary" id="play">▶ Play</button><button id="next">Next →</button></div>
 <div class="timeline" id="timeline"></div>
-<div class="note">PREVIEW BUILD · The animated scene uses a temporary 3D Orbitz stand-in. The final rigged mascot model and UFO assets will replace it when Meshy finishes generating them. This project is separate from SPΛCEI Messenger.</div>
+<div class="note">PREVIEW BUILD · Upright Orbitz stand-in wears his purple helmet, purple-and-black spacesuit, and purple gloves. Final rigged Meshy model will replace this stand-in. Messenger files remain separate.</div>
 </aside>
 </main>
 <script type="module">
@@ -50,18 +50,25 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(40,64),new THREE.MeshStandar
 const planet=new THREE.Mesh(new THREE.SphereGeometry(2.3,48,48),new THREE.MeshStandardMaterial({color:0x2f9d67,roughness:.9}));planet.position.set(5,-1.3,-8);scene.add(planet);
 const blueSun=new THREE.Mesh(new THREE.SphereGeometry(.72,32,32),new THREE.MeshBasicMaterial({color:0x55cfff}));blueSun.position.set(-5,4,-12);scene.add(blueSun);
 const pug=new THREE.Group();scene.add(pug);
-const black=new THREE.MeshStandardMaterial({color:0x17151b,roughness:.78}),dark=new THREE.MeshStandardMaterial({color:0x08090d,roughness:.4}),tan=new THREE.MeshStandardMaterial({color:0x8e786a,roughness:.8}),eye=new THREE.MeshStandardMaterial({color:0x05070b,roughness:.15});
+const black=new THREE.MeshStandardMaterial({color:0x101019,roughness:.72}),violet=new THREE.MeshStandardMaterial({color:0x713be8,metalness:.35,roughness:.35}),purpleDark=new THREE.MeshStandardMaterial({color:0x32156f,metalness:.45,roughness:.3}),glove=new THREE.MeshStandardMaterial({color:0x8b4dff,roughness:.45}),tan=new THREE.MeshStandardMaterial({color:0x8e786a,roughness:.8}),eye=new THREE.MeshStandardMaterial({color:0x05070b,roughness:.15}),visor=new THREE.MeshPhysicalMaterial({color:0x6bdfff,transparent:true,opacity:.22,metalness:.25,roughness:.08});
 function ball(parent,x,y,z,sx,sy,sz,mat){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
-ball(pug,0,0,0,.85,.58,.55,black);ball(pug,0,.67,.15,.64,.62,.6,black);ball(pug,0,.42,.66,.48,.3,.24,tan);ball(pug,0,.48,.86,.17,.12,.12,dark);
-ball(pug,-.25,.76,.63,.07,.09,.045,eye);ball(pug,.25,.76,.63,.07,.09,.045,eye);
-ball(pug,-.48,1.05,.08,.19,.25,.12,black).rotation.z=-.35;ball(pug,.48,1.05,.08,.19,.25,.12,black).rotation.z=.35;
-const legs=[];for(const x of [-.5,.5])for(const z of [-.32,.32]){const l=ball(pug,x,-.55,z,.17,.43,.17,black);legs.push(l)}
-const tail=ball(pug,.87,.26,-.32,.18,.2,.18,black);tail.rotation.z=-.8;
-const saucer=new THREE.Group();scene.add(saucer);const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.85,.28,48),new THREE.MeshStandardMaterial({color:0x34236e,metalness:.7,roughness:.25}));disc.position.y=-.15;saucer.add(disc);
+function limb(parent,a,b,r1,r2,mat){const d=new THREE.Vector3().subVectors(new THREE.Vector3(...b),new THREE.Vector3(...a));const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),16),mat);m.position.copy(new THREE.Vector3(...a).add(new THREE.Vector3(...b)).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;parent.add(m);return m}
+ball(pug,0,0,0,.48,.66,.32,black);ball(pug,0,.08,.02,.5,.48,.34,violet);ball(pug,0,-.32,.03,.5,.22,.35,purpleDark);
+for(const x of [-.22,.22]){limb(pug,[x,-.38,0],[x,-.88,0],.16,.13,black);ball(pug,x,-.91,.08,.19,.12,.27,purpleDark)}
+ball(pug,0,.12,.33,.12,.18,.035,glove);ball(pug,0,-.18,.34,.22,.06,.025,violet);
+for(const side of [-1,1]){limb(pug,[side*.43,.28,0],[side*.62,-.12,.02],.14,.12,black);limb(pug,[side*.62,-.12,.02],[side*.67,-.42,.08],.12,.1,violet);ball(pug,side*.68,-.49,.1,.15,.14,.16,glove)}
+ball(pug,0,.91,.02,.47,.45,.43,black);ball(pug,-.34,1.08,-.02,.13,.19,.14,black);ball(pug,.34,1.08,-.02,.13,.19,.14,black);
+ball(pug,0,.78,.39,.34,.22,.18,tan);ball(pug,0,.82,.54,.12,.09,.07,black);ball(pug,-.16,.98,.43,.055,.07,.035,eye);ball(pug,.16,.98,.43,.055,.07,.035,eye);
+ball(pug,0,.92,-.02,.59,.58,.57,purpleDark);ball(pug,0,.93,.23,.52,.49,.48,visor);
+const helmetRim=new THREE.Mesh(new THREE.TorusGeometry(.52,.055,12,48),new THREE.MeshStandardMaterial({color:0x914fff,metalness:.6,roughness:.25}));helmetRim.position.set(0,.93,.22);pug.add(helmetRim);
+ball(pug,-.52,.94,.03,.09,.13,.1,violet);ball(pug,.52,.94,.03,.09,.13,.1,violet);
+ball(pug,0,.03,-.39,.34,.48,.2,purpleDark);ball(pug,0,.12,-.57,.13,.1,.03,new THREE.MeshBasicMaterial({color:0x48eaff}));
+const saucer=new THREE.Group();scene.add(saucer);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.85,.28,48),new THREE.MeshStandardMaterial({color:0x34236e,metalness:.7,roughness:.25}));disc.position.y=-.15;saucer.add(disc);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,.07,12,64),new THREE.MeshBasicMaterial({color:0x42eaff}));ring.rotation.x=Math.PI/2;saucer.add(ring);
 const dome=new THREE.Mesh(new THREE.SphereGeometry(.75,32,20,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x6bdfff,transparent:true,opacity:.42,metalness:.2,roughness:.08}));dome.position.y=0;saucer.add(dome);
 const glow=new THREE.PointLight(0x42dfff,3,7);glow.position.y=-.4;saucer.add(glow);
-pug.scale.setScalar(.8);pug.position.set(0,.25,0);saucer.position.set(0,0,0);pug.position.y=.25;
+pug.scale.setScalar(1.05);pug.position.set(0,.15,0);saucer.position.set(0,0,0);
 const scenes=[
 ["The discovery","Orbitz cruises through the Milky Way and spots a mysterious green world.","SPACE"],
 ["A rough landing","His UFO touches down on Verdora. The blue sun glows overhead.","LAND"],
