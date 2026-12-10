@@ -1,17 +1,17 @@
 {
   "project": "SPΛCEI Orbitz — Verdora Mission",
-  "version": 2,
+  "version": 3,
   "storagePolicy": "Keep Orbitz assets separate from spacei-message/. Do not overwrite the Messenger APK or app source.",
   "preview": "orbitz-animation/index.html",
   "assets": [
     {
-      "name": "Orbitz official astronaut character reference",
+      "name": "Official Orbitz astronaut reference",
       "kind": "image-reference",
       "status": "complete",
       "meshyTaskId": "01a261fd-377b-7203-9edc-f1d214170a61"
     },
     {
-      "name": "Orbitz official upright astronaut 3D model",
+      "name": "Official upright Orbitz 3D character",
       "kind": "3d-model",
       "status": "complete",
       "meshyTaskId": "01a261fd-c456-71d0-9fe2-06fb2c120936",
@@ -25,17 +25,40 @@
       "format": "glb"
     },
     {
-      "name": "Orbitz purple-and-cyan UFO reference",
+      "name": "Purple-and-cyan UFO reference",
       "kind": "image-reference",
       "status": "complete",
       "meshyTaskId": "01a26220-5d06-7659-a0f3-e8fa73364c2e"
     },
     {
-      "name": "Orbitz purple-and-cyan UFO model",
+      "name": "Purple-and-cyan UFO geometry",
       "kind": "3d-prop",
-      "status": "generating",
+      "status": "complete",
       "meshyTaskId": "01a26220-a395-725e-a0fe-fce00ad7de70",
       "format": "glb"
+    },
+    {
+      "name": "Purple-and-cyan UFO textured model",
+      "kind": "3d-prop",
+      "status": "complete",
+      "meshyTaskId": "01a26221-33cc-7122-8481-5c91823f0801",
+      "format": "glb"
+    },
+    {
+      "name": "Orbitz story animation sequence",
+      "kind": "animation-clip",
+      "status": "generating",
+      "meshyTaskId": "01a26221-8c32-7369-a299-e1cbe586652d",
+      "actionIds": [
+        0,
+        30,
+        2,
+        36,
+        28,
+        25,
+        31,
+        40
+      ]
     }
   ],
   "storyDays": [
@@ -63,6 +86,7 @@
   "animation": {
     "rigType": "biped",
     "riggingTaskId": "01a2621f-b8b5-7116-972a-6546da996cc4",
-    "clipStatus": "queued"
+    "clipTaskId": "01a26221-8c32-7369-a299-e1cbe586652d",
+    "clipStatus": "generating"
   }
 }
