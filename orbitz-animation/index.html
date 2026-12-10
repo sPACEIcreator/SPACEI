@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPΛCEI • Orbitz — Verdora</title>
+<style>
+:root{color-scheme:dark;--violet:#8b5cf6;--cyan:#40eaff;--ink:#070817}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#18234b,#080a1c 55%,#03040b);font-family:Inter,system-ui,sans-serif;color:#f6f7ff;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #ffffff18;background:#080b1acc;backdrop-filter:blur(14px)}
+.brand{font-weight:900;letter-spacing:.16em;color:#d9d4ff}.tag{font-size:11px;color:#8da2c7;letter-spacing:.15em}
+main{max-width:1100px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.stage{position:relative;min-height:460px;border:1px solid #8b5cf655;border-radius:24px;overflow:hidden;background:linear-gradient(#0a1530,#070817 70%);box-shadow:0 18px 70px #0008}
+canvas{display:block;width:100%;height:100%;min-height:460px}.overlay{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:20px}
+.pill{align-self:flex-start;border:1px solid #54eaff66;background:#061a2caa;color:#8cf5ff;padding:7px 11px;border-radius:99px;font-size:11px;letter-spacing:.12em}
+.caption{max-width:580px;background:linear-gradient(90deg,#080b1ddd,#080b1d99,transparent);padding:15px 18px;border-left:3px solid var(--cyan);border-radius:0 12px 12px 0}
+.caption b{display:block;font-size:19px;margin-bottom:5px}.caption span{font-size:13px;color:#c4d2ef;line-height:1.5}
+.panel{background:#11152a;border:1px solid #ffffff18;border-radius:20px;padding:18px;height:max-content}
+h1{font-size:21px;margin:0 0 5px}.muted{color:#9ba8c9;font-size:12px;line-height:1.5}
+.day{display:flex;gap:10px;align-items:center;margin:18px 0 10px}.day strong{font-size:27px;color:var(--cyan)}.day span{font-size:12px;color:#aab6d5}
+input[type=range]{width:100%;accent-color:var(--cyan);margin:14px 0}
+.controls{display:flex;gap:8px;margin-top:10px}.controls button{flex:1;border:1px solid #8b5cf666;background:#211b43;color:white;border-radius:12px;padding:11px;font-weight:700}
+.controls button.primary{background:linear-gradient(120deg,#7048e8,#137d9b);border:0}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}.timeline button{background:#1a2039;border:1px solid #ffffff18;color:#b9c7e5;border-radius:8px;padding:8px 2px;font-size:11px}.timeline button.active{background:#16445a;border-color:var(--cyan);color:white}
+.note{margin-top:15px;padding:11px;border-radius:12px;background:#080d20;color:#91a1c4;font-size:11px;line-height:1.5}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:12px}.stage,canvas{min-height:360px}.panel{order:2}.timeline{grid-template-columns:repeat(4,1fr)}header{padding:14px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">SPΛCEI</div><div class="tag">STORIES FROM THE UNIVERSE</div></div><div class="tag">ORBITZ PROJECT · 001</div></header>
+<main>
+<section class="stage"><canvas id="scene"></canvas><div class="overlay"><div class="pill">● CINEMATIC PREVIEW · VERDORA</div><div class="caption"><b id="sceneTitle">The discovery</b><span id="sceneText">Orbitz cruises through the Milky Way and spots a mysterious green world.</span></div></div></section>
+<aside class="panel">
+<h1>Orbitz: The Verdora Mission</h1><div class="muted">A 12-day survival adventure, told one scene at a time.</div>
+<div class="day"><strong id="dayNum">01</strong><span id="dayLabel">DAY ONE<br>THE LANDING</span></div>
+<div class="muted" id="dayDesc">A strange planet appears ahead. Orbitz guides his UFO down toward the surface.</div>
+<input id="scrub" type="range" min="0" max="11" value="0">
+<div class="controls"><button id="prev">← Back</button><button class="primary" id="play">▶ Play</button><button id="next">Next →</button></div>
+<div class="timeline" id="timeline"></div>
+<div class="note">PREVIEW BUILD · The animated scene uses a temporary 3D Orbitz stand-in. The final rigged mascot model and UFO assets will replace it when Meshy finishes generating them. This project is separate from SPΛCEI Messenger.</div>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#scene'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x080d22,.025);
+const camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,150);camera.position.set(0,4.2,12);
+scene.add(new THREE.HemisphereLight(0x9bcaff,0x171126,2));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(5,9,7);key.castShadow=true;scene.add(key);
+const stars=new THREE.Group();for(let i=0;i<650;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.018+Math.random()*.025,6,6),new THREE.MeshBasicMaterial({color:Math.random()>.8?0x7cf6ff:0xffffff}));m.position.set((Math.random()-.5)*75,(Math.random()-.5)*42,-Math.random()*65);stars.add(m)}scene.add(stars);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(40,64),new THREE.MeshStandardMaterial({color:0x132d3b,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.8;floor.visible=false;scene.add(floor);
+const planet=new THREE.Mesh(new THREE.SphereGeometry(2.3,48,48),new THREE.MeshStandardMaterial({color:0x2f9d67,roughness:.9}));planet.position.set(5,-1.3,-8);scene.add(planet);
+const blueSun=new THREE.Mesh(new THREE.SphereGeometry(.72,32,32),new THREE.MeshBasicMaterial({color:0x55cfff}));blueSun.position.set(-5,4,-12);scene.add(blueSun);
+const pug=new THREE.Group();scene.add(pug);
+const black=new THREE.MeshStandardMaterial({color:0x17151b,roughness:.78}),dark=new THREE.MeshStandardMaterial({color:0x08090d,roughness:.4}),tan=new THREE.MeshStandardMaterial({color:0x8e786a,roughness:.8}),eye=new THREE.MeshStandardMaterial({color:0x05070b,roughness:.15});
+function ball(parent,x,y,z,sx,sy,sz,mat){let o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+ball(pug,0,0,0,.85,.58,.55,black);ball(pug,0,.67,.15,.64,.62,.6,black);ball(pug,0,.42,.66,.48,.3,.24,tan);ball(pug,0,.48,.86,.17,.12,.12,dark);
+ball(pug,-.25,.76,.63,.07,.09,.045,eye);ball(pug,.25,.76,.63,.07,.09,.045,eye);
+ball(pug,-.48,1.05,.08,.19,.25,.12,black).rotation.z=-.35;ball(pug,.48,1.05,.08,.19,.25,.12,black).rotation.z=.35;
+const legs=[];for(const x of [-.5,.5])for(const z of [-.32,.32]){const l=ball(pug,x,-.55,z,.17,.43,.17,black);legs.push(l)}
+const tail=ball(pug,.87,.26,-.32,.18,.2,.18,black);tail.rotation.z=-.8;
+const saucer=new THREE.Group();scene.add(saucer);const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.85,.28,48),new THREE.MeshStandardMaterial({color:0x34236e,metalness:.7,roughness:.25}));disc.position.y=-.15;saucer.add(disc);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,.07,12,64),new THREE.MeshBasicMaterial({color:0x42eaff}));ring.rotation.x=Math.PI/2;saucer.add(ring);
+const dome=new THREE.Mesh(new THREE.SphereGeometry(.75,32,20,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x6bdfff,transparent:true,opacity:.42,metalness:.2,roughness:.08}));dome.position.y=0;saucer.add(dome);
+const glow=new THREE.PointLight(0x42dfff,3,7);glow.position.y=-.4;saucer.add(glow);
+pug.scale.setScalar(.8);pug.position.set(0,.25,0);saucer.position.set(0,0,0);pug.position.y=.25;
+const scenes=[
+["The discovery","Orbitz cruises through the Milky Way and spots a mysterious green world.","SPACE"],
+["A rough landing","His UFO touches down on Verdora. The blue sun glows overhead.","LAND"],
+["Boiling water","Orbitz tests a cup of water, but the heat burns his paw. It is not safe to drink.","WATER"],
+["A clever test","He uses a nearby rock to test the strange water and learns to stay cautious.","TEST"],
+["Finding shelter","Orbitz searches for a cool cave while the planet's hot surface shimmers.","SHELTER"],
+["A new snack","His scanner checks unusual berries before he decides what is safe to eat.","FOOD"],
+["Clean water","He builds a simple collector that catches cooled condensation.","WATER"],
+["A tiny friend","A shy local creature appears near the cave and slowly trusts Orbitz.","FRIEND"],
+["The signal","A glowing crystal leads him toward a hidden underground energy source.","SIGNAL"],
+["Power restored","Orbitz uses the discovered energy source to recharge and repair his UFO.","CHARGE"],
+["Ready to leave","With supplies packed and the ship repaired, Orbitz says goodbye to his new friend.","READY"],
+["Home again","Orbitz lifts off and sends the discovery of Verdora back to SPΛCEI HQ.","HOME"]
+];
+let current=0,playing=false,clock=new THREE.Clock(),elapsed=0;
+function setScene(n){current=Math.max(0,Math.min(11,n));document.querySelector('#scrub').value=current;document.querySelector('#dayNum').textContent=String(current+1).padStart(2,'0');document.querySelector('#dayLabel').innerHTML='DAY '+(current+1)+'<br>'+scenes[current][2];document.querySelector('#sceneTitle').textContent=scenes[current][0];document.querySelector('#sceneText').textContent=scenes[current][1];document.querySelectorAll('.timeline button').forEach((b,i)=>b.classList.toggle('active',i===current));elapsed=0;}
+const timeline=document.querySelector('#timeline');scenes.forEach((s,i)=>{let b=document.createElement('button');b.textContent='DAY '+(i+1);b.onclick=()=>setScene(i);timeline.append(b)});
+document.querySelector('#scrub').oninput=e=>setScene(+e.target.value);document.querySelector('#prev').onclick=()=>setScene(current-1);document.querySelector('#next').onclick=()=>setScene(current+1);
+document.querySelector('#play').onclick=()=>{playing=!playing;document.querySelector('#play').textContent=playing?'Ⅱ Pause':'▶ Play'};
+function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);
+function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();if(playing){elapsed+=clock.getDelta();if(elapsed>4){setScene((current+1)%12);elapsed=0}}
+stars.rotation.y=t*.003;planet.rotation.y=t*.035;blueSun.material.color.setHSL(.54+Math.sin(t*.2)*.02,.85,.65);
+const landing=current>0&&current<11;saucer.visible=current!==7;pug.visible=current!==0||true;floor.visible=landing;
+if(current===0){saucer.position.set(Math.sin(t*.5)*.7,Math.sin(t*1.2)*.25,0);pug.position.set(0,.25,0);camera.position.set(0,4.2,12);planet.position.set(5,-1.3,-8)}
+else{planet.position.set(3,-1.2,-6);saucer.position.set(current>=9?0:1,.2+Math.sin(t*2)*.05,0);pug.position.set(-.2,.25+Math.sin(t*3)*.025,.1);camera.position.set(0,3.2,11)}
+if(current===2||current===3){pug.rotation.z=Math.sin(t*2)*.05}else pug.rotation.z=0;
+if(current===9){glow.intensity=4+Math.sin(t*5)*1.5}else glow.intensity=3;
+renderer.render(scene,camera)}animate();setScene(0);
+</script></body></html>
